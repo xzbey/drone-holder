@@ -61,8 +61,7 @@ local landing = false
 
 local function start_fly()
     ap.push(Ev.MCE_PREFLIGHT)
-    sleep(5)
-    ap.push(Ev.MCE_TAKEOFF)
+    Timer.callLater(5, function() ap.push(Ev.MCE_TAKEOFF) end)
 end
 
 local function stop_fly()
@@ -96,4 +95,23 @@ end
 
 
 -- print_points(points)
-start_fly()
+
+---------------------------- START ----------------------------
+
+local rc = Sensors.rc
+local swa_was_up = false
+local startTimer
+
+startTimer = Timer.new(1, function()
+    local rc_chans = table.pack(rc())
+    if rc_chans[8] > 0 then
+        if swa_was_up then
+            startTimer:stop()
+            start_fly()
+        end
+    else
+        swa_was_up = true
+    end
+end)
+
+startTimer:start()
